@@ -51,6 +51,7 @@ W OPD kopia ucznia generuje trajektorie odszumiania. Zamrożony teacher przewidu
 | Chcę… | Gdzie zacząć |
 |---|---|
 | Przygotować dane, wytrenować mały model albo kontynuować trening z wag HF | [Przewodnik treningowy](docs/trening.md) |
+| Odtworzyć HomeIMG 1.2B od zera, etap po etapie, aż do DanceOPD 5000 | [Przepis](docs/przepis.md) |
 | Odtworzyć wielorozdzielczy DanceOPD lub zmienić strategię próbkowania stanów | [Destylacja i podział pracy między GPU](docs/destylacja.md) |
 | Sprawdzić komunikację kart i zmierzyć koszt kroku | [NCCL i profilowanie](docs/wydajnosc.md) |
 | Prześledzić implementację | [Architektura modelu](aurora/model.py) · [trening DDP](train.py) · [trening rozproszony i OPD](train_pp.py) |

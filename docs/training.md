@@ -2,6 +2,8 @@
 
 [Polski](trening.md)
 
+The full path of the released HomeIMG weights, from the first step to DanceOPD 5000, is in the [recipe](recipe.md).
+
 Run commands from the repository root. The first recipe trains a small DiT on eight GPUs using precomputed 256 px latents. The default 10% subset takes about 39 GB. Allow additional space for conversion and checkpoints.
 
 ## Environment

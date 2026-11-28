@@ -51,6 +51,7 @@ During on-policy distillation (OPD), a copy of the student generates denoising t
 | Task | Entry point |
 |---|---|
 | Prepare data, train from scratch or start from published weights | [Training guide](docs/training.md) |
+| Reproduce HomeIMG 1.2B from scratch, stage by stage, up to DanceOPD 5000 | [Recipe](docs/recipe.md) |
 | Reproduce multi-resolution DanceOPD and adjust state sampling | [Distillation guide](docs/distillation.md) |
 | Measure step time and diagnose communication | [NCCL and profiling](docs/performance.md) |
 | Read the implementation | [Model](aurora/model.py) · [DDP training](train.py) · [Distributed training and OPD](train_pp.py) |
