@@ -4,11 +4,11 @@
 
 **Polsko-angielskie modele do generowania obrazów i kod do ich treningu.** HomeIMG rozwijam samodzielnie, od pierwszych eksperymentów z małym transformatorem dyfuzyjnym po dwujęzyczny model z denoiserem 1,24 mld parametrów. Tutaj udostępniam kod przygotowania danych, treningu, destylacji i oceny. Gotowe wagi EMA publikuję na Hugging Face.
 
-[Checkpoint DanceOPD 2048](https://huggingface.co/cpral/HomeIMG-1.2B-PL-EN-epoch49.2-DanceOPD2048) · [Wygeneruj obraz](#wygeneruj-obraz) · [Wytrenuj model](docs/trening.md) · [Porównaj checkpointy](docs/ewaluacja.md)
+[Checkpoint DanceOPD 5000](https://huggingface.co/cpral/HomeIMG-1.2B-PL-EN-epoch49.2-DanceOPD5000) · [Wygeneruj obraz](#wygeneruj-obraz) · [Wytrenuj model](docs/trening.md) · [Porównaj checkpointy](docs/ewaluacja.md)
 
-[![Plansza test22: 22 polskie prompty i cztery seedy](docs/images/danceopd2048-test22.jpg)](https://huggingface.co/cpral/HomeIMG-1.2B-PL-EN-epoch49.2-DanceOPD2048/blob/main/test22/grid.jpg)
+[![Plansza test22: 22 polskie prompty i cztery seedy](docs/images/danceopd5000-test22.jpg)](https://huggingface.co/cpral/HomeIMG-1.2B-PL-EN-epoch49.2-DanceOPD5000/blob/main/test22/grid.jpg)
 
-*DanceOPD 2048 · 22 polskie prompty × 4 seedy (0–3), 1024 × 1024 px, CFG 3, time shift 6, 50 kroków.*
+*DanceOPD 5000 · 22 polskie prompty × 4 seedy (0–3), 1024 × 1024 px, CFG 3, time shift 6, 50 kroków.*
 
 ## Modele i etapy treningu
 
@@ -17,7 +17,8 @@
 | [HomeIMG 641M · epoch19](https://huggingface.co/cpral/HomeIMG-641M-PL-EN-epoch19) | Wczesny dwujęzyczny checkpoint. Opisuje przejście od treningu po angielsku do podpisów PL/EN. |
 | [HomeIMG 1.2B · epoch49](https://huggingface.co/cpral/HomeIMG-1.2B-PL-EN-epoch49) | Po treningu progresywnym połączyłem rozdzielczości 256, 512 i 1024 px. |
 | [HomeIMG 1.2B · epoch49.2](https://huggingface.co/cpral/HomeIMG-1.2B-PL-EN-epoch49.2) | Wspólny punkt startowy dwóch gałęzi destylacji: DanceOPD i DiffusionOPD. |
-| [HomeIMG 1.2B · DanceOPD 2048](https://huggingface.co/cpral/HomeIMG-1.2B-PL-EN-epoch49.2-DanceOPD2048) | 2048 aktualizacji przy 1024 px z FLUX.2 [klein] base 4B jako teacherem. Z tego wydania pochodzi plansza powyżej. |
+| [HomeIMG 1.2B · DanceOPD 2048](https://huggingface.co/cpral/HomeIMG-1.2B-PL-EN-epoch49.2-DanceOPD2048) | 2048 aktualizacji przy 1024 px z FLUX.2 [klein] base 4B jako teacherem. |
+| [HomeIMG 1.2B · DanceOPD 5000](https://huggingface.co/cpral/HomeIMG-1.2B-PL-EN-epoch49.2-DanceOPD5000) | Kontynuacja DanceOPD 2048 do 5000 aktualizacji: znów w 256, 512 i 1024 px, z zapytaniami nauczyciela przesuniętymi w stronę wysokiego szumu (Beta(1,2)). Z tego wydania pochodzi plansza powyżej. |
 
 W późniejszym eksperymencie połączyłem denoisery z DanceOPD 2048 i DiffusionOPD 3072 metodą ArceeFusion. Po destylacji przy 1024 px zaobserwowałem regresję w niższych rozdzielczościach. Z połączonych wag rozpocząłem więc kolejny trening DanceOPD, losując dla każdego batcha 256, 512 lub 1024 px i wyrównując liczbę tokenów obrazu. Zakończyłem go po 5120 aktualizacjach. [Konfiguracja eksperymentu](docs/destylacja.md).
 
@@ -33,7 +34,7 @@ source .venv/bin/activate
 uv pip install torch==2.11.0 torchvision==0.26.0 --index-url https://download.pytorch.org/whl/cu128
 uv pip install -r requirements.txt
 
-hf download cpral/HomeIMG-1.2B-PL-EN-epoch49.2-DanceOPD2048 --local-dir exports/homeimg
+hf download cpral/HomeIMG-1.2B-PL-EN-epoch49.2-DanceOPD5000 --local-dir exports/homeimg
 python sample_ckpt.py exports/homeimg --out-dir samples --batch 1 \
   --res 1024 --steps 50 --cfg 3 --t-shift 6 --seed 0 \
   --prompt "Akwarela przedstawiająca Zamek Królewski na Wawelu widziany znad Wisły."
@@ -58,7 +59,7 @@ W OPD kopia ucznia generuje trajektorie odszumiania. Zamrożony teacher przewidu
 
 Przygotowałem [22 polskie prompty](tests/homeimg22_pl.json). Każdy generuję z czterema ustalonymi seedami, co daje **88 obrazów na checkpoint**. W zestawie są m.in. trzy przedstawienia tej samej sceny wigilijnej: fotografia, akwarela i kadr CGI. Pozwala to ocenić, czy model potrafi zmienić medium, zachowując opis sceny. [Ustawienia i instrukcja odtworzenia plansz](docs/ewaluacja.md).
 
-W próbkach DanceOPD 2048 CFG 3 poprawiał czytelność kształtów względem CFG 1. Nadal widać problemy z liczeniem obiektów, czytelnym tekstem oraz anatomią postaci w tłumie. To obserwacje wizualne na konkretnych promptach. [Przykłady i ograniczenia wydania](model_cards/HomeIMG-1.2B-PL-EN-epoch49.2-DanceOPD2048/README.md).
+Na planszy DanceOPD 5000 wiersz z wielbłądem ma we wszystkich czterech seedach podobny kadr (zwierzę po lewej, zardzewiałe niebieskie urządzenie po prawej), a w scenie teatralnej zmieniają się ustawienie postaci i odległość kamery. Narciarz na wszystkich czterech obrazach jest pokazany z zewnątrz, choć prompt prosi o widok z jego perspektywy. To obserwacje wizualne na pojedynczych promptach. [Przykłady i ograniczenia wydania](https://huggingface.co/cpral/HomeIMG-1.2B-PL-EN-epoch49.2-DanceOPD5000).
 
 ## Autorstwo i komponenty
 
