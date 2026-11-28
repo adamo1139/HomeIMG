@@ -1,5 +1,7 @@
 # Wyniki FD-DINOv2
 
+[English](WYNIKI_en.md)
+
 Pomiar: `fid_eval.py` / `train.py --fid-every` (`aurora/fid.py`). 4096 promptów z walidacji (pierwsza caption każdego
 z 4096 obrazów z 4 shardów walidacyjnych), 50 kroków Eulera, CFG 3.0, seed 0, cechy CLS DINOv2-B/14 z rejestrami
 (`vit_base_patch14_reg4_dinov2.lvd142m`), referencja = prawdziwe latenty walidacyjne przez ten sam dekoder FLUX.2.

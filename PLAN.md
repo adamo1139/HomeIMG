@@ -1,5 +1,7 @@
 # Replikacja AuroraIMG2-50M-Preview na 8× RTX 3090 Ti
 
+[English](PLAN_en.md)
+
 Cel: wytrenować od zera ten sam przepis (text encoder 12.6M + DiT, flow matching na latentach FLUX.2 256px)
 z hiperparametrami z README. **Na start bierzemy wersję 116M** (`--size 116m`: DiT 768×12 = 103.7M + text encoder 12.6M).
 Wersja `--size 50m` to dokładnie opublikowany model, przydatna do porównania 1:1.
@@ -278,7 +280,7 @@ python sample.py AuroraIMG2-50M-Preview --out grid_ref.png
 
 Najpierw `torchrun --nproc_per_node 8 tests/check_nccl.py`: test samej komunikacji, z przepustowością i szacunkiem kosztu all-reduce
 na krok. Na `adamo-rigga` (zmodowany sterownik z P2P) trzeba **`NCCL_P2P_LEVEL=SYS`**. Bez tego NCCL nie używa P2P między kartami
-pod różnymi root portami, próbuje `/dev/shm` i pada z `Error while attaching to shared memory segment`. Szczegóły w README
+pod różnymi root portami, próbuje `/dev/shm` i pada z `Error while attaching to shared memory segment`. Szczegóły w [docs/wydajnosc.md](docs/wydajnosc.md)
 (sekcja „NCCL na kartach GeForce”). Z P2P komunikacja jest szybsza, niż zakładałem w szacunkach (tam było PCIe przez host),
 więc narzut DDP i all_gather Muona powinien być mniejszy.
 
