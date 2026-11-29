@@ -10,5 +10,6 @@ wandb               # optional (--wandb)
 timm                # REPA target encoder (Meta PE-Spatial-B16 via timm)
 # sample.py only (FLUX.2 small decoder needs AutoencoderKLFlux2):
 diffusers>=0.39
+accelerate>=0.17     # app.py: whole-model CPU offload
 transformers
 pillow
