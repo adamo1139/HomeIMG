@@ -294,7 +294,7 @@ czasem dubluje obiekty.
 Proporcja tokenów 1 : 1 : 4 (na replikę 4 × 16 obrazów 256 px, 4 × 4 obrazy 512 px, 16 × 1 obraz 1024 px) i większe
 przesunięcie: s = res / 170,67, czyli 1,5 / 3 / 6. Celem było dalsze ograniczenie dublowania przy 1024 px.
 ```bash
-PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True NCCL_P2P_LEVEL=SYS torchrun --nproc_per_node 7 train_pp.py --data data/flux_reason_1024 --img-dir data/flux_reason_1024 --val-per-shard --fraction 1 --size 750m --depth 12 --res 1024 --rope-ref 64 --rope-random --micro-cond 256 --multi-res 256 512 1024 --multi-res-mbs 4 4 16 --multi-res-mb 16 4 1 --t-shift-ref 170.67 --lm-rank 1 --lm-gpu 1 --skip-gpus 0 --vae-on-lm --vae-remote-frac 0.5 --muon-momentum-dtype bf16 --te-size poziomka --te-quant int8 --pl-prob 0.5 --init runs/poziomka_multires/latest.pt --batch 576 --no-lr-batch-scaling --diloco 64 --outer-lr 1 --outer-momentum 0 --lr-muon 3e-3 --cmuon --muon-period 3 --repa-weight 0 --ema-cpu --seed 202612 --log-every 16 --eval-every 512 --ckpt-every 128 --steps 2048 --out runs/poziomka_multires2 --pp 1 --act-checkpoint selective --enc-chunk 2 --workers 1
+PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True NCCL_P2P_LEVEL=SYS torchrun --nproc_per_node 7 train_pp.py --data data/flux_reason_1024 --img-dir data/flux_reason_1024 --val-per-shard --fraction 1 --size 750m --depth 12 --res 1024 --rope-ref 64 --rope-random --micro-cond 256 --multi-res 256 512 1024 --multi-res-mbs 4 4 16 --multi-res-mb 16 4 1 --t-shift-ref 170.67 --lm-rank 1 --lm-gpu 1 --skip-gpus 0 --vae-on-lm --vae-remote-frac 0.5 --muon-momentum-dtype bf16 --te-size poziomka --te-quant int8 --pl-prob 0.5 --init runs/poziomka_multires/latest.pt --batch 576 --no-lr-batch-scaling --diloco 64 --outer-lr 1 --outer-momentum 0 --lr-muon 3e-3 --cmuon --muon-period 3 --repa-weight 0 --ema-cpu --seed 202612 --log-every 16 --eval-every 512 --ckpt-every 128 --merge-every 128 --steps 2048 --out runs/poziomka_multires2 --pp 1 --act-checkpoint selective --enc-chunk 2 --workers 1
 python export.py runs/poziomka_multires2/latest.pt exports/HomeIMG-1.2B-PL-EN-epoch49.2
 ```
 2048 kroków × 576 obrazów ≈ 0,2 epoki. Na 8 kartach (7 replik): `--nproc_per_node 8 --batch 672` bez `--skip-gpus`.
@@ -308,14 +308,14 @@ Uczeń generuje własną trajektorię Eulera od szumu (16 kroków, bez CFG, t-sh
 na angielskim oryginale captionu, a uczeń, który widzi caption po polsku albo po angielsku, uczy się ją odtworzyć (MSE).
 Opis metody i jej wariantów: [destylacja.md](destylacja.md).
 
-Ustawienia z karty wydania: 1024 px, 2048 aktualizacji po 48 trajektorii, Muon (CMuon) lr 1e-3, MuLoCo co 32 kroki,
+Ustawienia: 1024 px, 2048 aktualizacji po 48 trajektorii, Muon (CMuon) lr 1e-3, MuLoCo co 32 kroki,
 nauczyciel w int8; układ kart: 4 uczniów, 2 osobne ranki nauczyciela i serwer Poziomki, który też liczy nauczyciela.
-Wzór komendy (benchmark z repozytorium, `tests/bench_dance_epoch49_2.sh`, z długością i interwałem z karty):
 ```bash
-PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True NCCL_P2P_LEVEL=SYS torchrun --nproc_per_node 7 train_pp.py --data data/flux_reason_1024 --img-dir data/flux_reason_1024 --fraction 1 --size 750m --depth 12 --res 1024 --rope-ref 64 --micro-cond 256 --t-shift 6 --lm-rank 1 --lm-gpu 1 --skip-gpus 0 --dance-opd --dance-beta 1 1 --opd-states 1 --opd-rollout-steps 16 --teacher-ranks 2 --teacher-on-lm --klein-quant int8 --klein black-forest-labs/FLUX.2-klein-base-4B --opd-cfg 4 --muon-momentum-dtype bf16 --te-size poziomka --te-quant int8 --pl-prob 0.5 --init runs/poziomka_multires2/latest.pt --batch 48 --microbatches 6 --diloco 32 --outer-lr 1 --outer-momentum 0 --lr-muon 1e-3 --cmuon --muon-period 1 --repa-weight 0 --ema-cpu --steps 2048 --out runs/dance_opd --pp 1 --act-checkpoint selective --enc-chunk 2 --workers 1
+PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True NCCL_P2P_LEVEL=SYS torchrun --nproc_per_node 7 train_pp.py --data data/flux_reason_1024 --img-dir data/flux_reason_1024 --fraction 1 --size 750m --depth 12 --res 1024 --rope-ref 64 --micro-cond 256 --t-shift 6 --lm-rank 1 --lm-gpu 1 --skip-gpus 0 --dance-opd --dance-beta 1 1 --opd-states 1 --opd-rollout-steps 16 --teacher-ranks 2 --teacher-on-lm --klein-quant int8 --klein black-forest-labs/FLUX.2-klein-base-4B --opd-cfg 4 --muon-momentum-dtype bf16 --te-size poziomka --te-quant int8 --pl-prob 0.5 --init runs/poziomka_multires2/latest.pt --batch 48 --microbatches 6 --diloco 32 --outer-lr 1 --outer-momentum 0 --lr-muon 1e-3 --cmuon --muon-period 1 --repa-weight 0 --ema-cpu --seed 7 --log-every 16 --eval-every 0 --ckpt-every 128 --merge-every 96 --steps 2048 --out runs/poziomka49_2_danceopd --pp 1 --act-checkpoint selective --enc-chunk 2 --workers 1
+python export.py runs/poziomka49_2_danceopd/latest.pt exports/HomeIMG-1.2B-PL-EN-epoch49.2-DanceOPD2048
 ```
-> **Do uzupełnienia:** dokładna komenda tego przebiegu (seed, ewentualne różnice w flagach) zostanie wpisana z argumentów
-> zapisanych w checkpoincie.
+Eksport z EMA. Ewaluacja na zbiorze walidacyjnym jest wyłączona: strata OPD mierzy zgodność z nauczycielem, a nie
+jakość obrazów, więc postęp oceniam po planszach.
 
 ## Etapy 16–17: DanceOPD 3652 i 5000
 
@@ -326,12 +326,20 @@ Kontynuacja DanceOPD 2048 z dwiema zmianami:
 - **zapytania przesunięte w stronę wysokiego szumu:** siatka 20 kroków, indeks ⌊20q⌋, q ~ Beta(1, 2), czyli 75% zapytań
   w pierwszej, bardziej zaszumionej połowie trajektorii. Nauczyciel W8A8 z CFG 5, każda aktualizacja na świeżym batchu.
 
-Batch 1024 px był na początku 60 i podniosłem go w trakcie do 180, bo norma gradientu przekraczała 1 w ~62% aktualizacji.
+Batch 1024 px był na początku 60 i podniosłem go w trakcie etapu 16 do 180, bo norma gradientu przekraczała 1 w ~62%
+aktualizacji; komenda niżej ma już wartości końcowe.
 Etap 16 to pierwsze 1604 aktualizacje (wydanie DanceOPD3652), etap 17 to wznowienie tego samego przebiegu o kolejne 1348
 (razem 2048 + 2952 = 5000; wydanie DanceOPD5000, ok. 23 h). Eksport z EMA.
 
-> **Do uzupełnienia:** komenda tego przebiegu (flagi mieszanych rozdzielczości OPD, układ kart, lr, interwał MuLoCo)
-> zostanie wpisana z argumentów zapisanych w checkpoincie.
+Układ: 8 kart, 4 uczniów, 3 ranki nauczyciela (klein W8A8) i serwer Poziomki na GPU 6. Batche rozdzielczości są
+zadane wprost (`--opd-res-batches 960 240 180`); `--batch 60` zostało z pierwszej wersji komendy i nie wyznacza już
+batcha. Lr jest o 10% niższy niż w etapie 15
+(Muon 9e-4, AdamW 2,7e-4 i 4,5e-4). Ta sama komenda prowadzi do DanceOPD3652 (zatrzymane po 1604 aktualizacjach i
+wyeksportowane) i, po wznowieniu, do DanceOPD5000:
+```bash
+PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True NCCL_P2P_LEVEL=SYS torchrun --nproc_per_node 8 train_pp.py --data data/flux_reason_1024 --img-dir data/flux_reason_1024 --fraction 1 --size 750m --depth 12 --res 1024 --rope-ref 64 --micro-cond 256 --t-shift 6 --lm-rank 1 --lm-gpu 6 --dance-opd --dance-beta 1 2 --opd-states 1 --opd-rollout-steps 20 --opd-reuse 1 --opd-resolutions 256 512 1024 --opd-res-weights 1 1 8 --opd-res-batches 960 240 180 --opd-token-batch --opd-res-mb 16 8 2 --opd-res-shifts 1.5 3 6 --opd-parts 5 --opd-balance-rollouts --opd-captions-only --opd-sort-rollouts --teacher-ranks 3 --klein-quant w8a8 --klein black-forest-labs/FLUX.2-klein-base-4B --opd-cfg 5 --muon-momentum-dtype bf16 --te-size poziomka --te-quant int8 --pl-prob 0.5 --init runs/poziomka49_2_danceopd/latest.pt --batch 60 --microbatches 10 --diloco 32 --outer-lr 1 --outer-momentum 0 --lr-muon 9e-4 --lr-adam 2.7e-4 --lr-emb 4.5e-4 --cmuon --muon-period 1 --repa-weight 0 --ema-cpu --seed 87462 --log-every 1 --eval-every 0 --ckpt-every 256 --steps 2952 --out runs/dance2048_multires_fresh_2048 --pp 1 --act-checkpoint selective --enc-chunk 2 --workers 1
+python export.py runs/dance2048_multires_fresh_2048/latest.pt exports/HomeIMG-1.2B-PL-EN-epoch49.2-DanceOPD5000
+```
 
 ## Eksport i ocena
 
